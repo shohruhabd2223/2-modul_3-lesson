@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - 3-dars: While Loop</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* PDP Junior Ranglari */
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+        .border-pdp-cyan { border-color: #00D1D1; }
+
+        /* Slayder oynasi */
+        .slider-window {
+            width: 100%;
+            height: calc(100vh - 80px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        /* Code Block Styles */
+        .code-block {
+            font-family: 'Fira Code', monospace;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            text-align: left;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* Copy Button Styles */
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #a0aec0;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .console-output {
+            font-family: 'Fira Code', monospace;
+            background-color: #000000;
+            color: #ffffff;
+            padding: 1rem;
+            border-left: 4px solid #00D1D1;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            text-align: left;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* Syntax Highlighting Mock */
+        .token-keyword { color: #569cd6; }
+        .token-string { color: #ce9178; }
+        .token-function { color: #dcdcaa; }
+        .token-number { color: #b5cea8; }
+        .token-comment { color: #6a9955; }
+        .token-operator { color: #d4d4d4; }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+
+        @keyframes crash {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-5px, 5px) rotate(-1deg); }
+            50% { transform: translate(5px, -5px) rotate(1deg); }
+            75% { transform: translate(-5px, 5px) rotate(-1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .animate-crash { animation: crash 0.1s infinite; }
+
+        @keyframes loadBar {
+            0% { width: 10%; background-color: #4ade80; }
+            50% { width: 60%; background-color: #facc15; }
+            80% { width: 90%; background-color: #ef4444; }
+            100% { width: 100%; background-color: #991b1b; }
+        }
+        .animate-load { animation: loadBar 3s ease-in forwards; }
+
+        .highlight-box {
+            border: 2px solid #F59E0B;
+            position: relative;
+            display: inline-block;
+        }
+
+        .danger-box {
+            border: 2px solid #EF4444;
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Header -->
+    <header class="h-[80px] w-full flex items-center justify-between px-6 md:px-12 border-b border-gray-100 bg-white z-50 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="relative w-12 h-12 flex items-center justify-center bg-pdp-cyan rounded-full">
+                <div class="w-8 h-4 bg-pdp-dark rounded-full flex items-center justify-center gap-1">
+                    <span class="text-pdp-cyan font-bold text-[10px]">&gt;</span>
+                    <span class="w-2 h-[2px] bg-pdp-cyan rounded-full"></span>
+                </div>
+            </div>
+            <div class="flex flex-col leading-none">
+                <span class="text-2xl font-extrabold text-pdp-dark tracking-tight">PDP</span>
+                <span class="text-xl font-bold text-pdp-cyan tracking-tight">Junior</span>
+            </div>
+        </div>
+
+        <div class="flex gap-4 items-center">
+            <button onclick="prevSlide()" class="w-10 h-10 rounded-full border-2 border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-colors">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="slide-counter" class="flex items-center text-gray-500 font-semibold w-24 justify-center">1 / 24</span>
+            <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-lg hover:bg-opacity-90 flex items-center justify-center transition-transform active:scale-95">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Slider -->
+    <main class="slider-window">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Intro -->
+            <div class="slide bg-white">
+                <span class="px-4 py-1 bg-blue-50 text-pdp-cyan rounded-full text-sm font-bold mb-6 border border-blue-100">3-Dars</span>
+                <h1 class="text-5xl md:text-7xl font-extrabold text-pdp-dark mb-4">while loop</h1>
+                <p class="text-2xl text-gray-400 mb-8 font-mono">(takrorlash operatori)</p>
+                <div class="w-40 h-40 bg-pdp-cyan rounded-full flex items-center justify-center bg-opacity-10 animate-pulse">
+                    <i class="fas fa-sync-alt text-7xl text-pdp-cyan"></i>
+                </div>
+            </div>
+
+            <!-- Slide 2: Eslatma va Muammo -->
+            <div class="slide bg-gray-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Oldingi darsdan eslatma</h2>
+                <p class="text-xl text-gray-600 mb-4">Biz <code>input()</code> funksiyasini o'rgangan edik.</p>
+
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    <div>a <span class="token-operator">=</span> <span class="token-function">int</span>(<span class="token-function">input</span>(<span class="token-string">"1-sonni kiriting: "</span>))</div>
+                    <div>b <span class="token-operator">=</span> <span class="token-function">int</span>(<span class="token-function">input</span>(<span class="token-string">"2-sonni kiriting: "</span>))</div>
+                    <div><span class="token-function">print</span>(f<span class="token-string">"{a} * {b} = {a * b}"</span>)</div>
+                </div>
+
+                <div class="console-output">
+                    1-sonni kiriting: 8<br>
+                    2-sonni kiriting: 6<br>
+                    8 * 6 = 48
+                </div>
+
+                <p class="mt-6 text-red-500 font-bold text-xl"><i class="fas fa-exclamation-triangle"></i> Dastur ishladi va to'xtadi!</p>
+            </div>
+
+            <!-- Slide 3: Takroriylik Zarurati -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Odatda dasturlar takroriy bo'ladi</h2>
+                <div class="flex items-center justify-center gap-8 flex-wrap">
+                    <div class="bg-gray-800 p-6 rounded-3xl shadow-xl w-64 text-center">
+                        <i class="fas fa-calculator text-5xl text-pdp-cyan mb-4"></i>
+                        <p class="text-white">Kalkulyator bitta misolni yechib o'chib qolmaydi-ku?</p>
+                    </div>
+                </div>
+                <p class="mt-8 text-2xl font-bold text-pdp-dark">Dasturimiz cheksiz ishlashi uchun nima qilamiz?</p>
+            </div>
+
+            <!-- Slide 4: For loop urinishi -->
+            <div class="slide bg-gray-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Bizda for loop bor...</h2>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    <div><span class="token-keyword">for</span> i <span class="token-keyword">in</span> <span class="token-function">range</span>(<span class="token-number">3</span>):</div>
+                    <div class="pl-8 text-gray-500"># Dastur kodi...</div>
+                </div>
+                <div class="mt-4 p-4 bg-yellow-100 border border-yellow-400 rounded-lg text-yellow-800">
+                    <i class="fas fa-info-circle"></i> Lekin bu faqat 3 marta ishlaydi va to'xtaydi.
+                </div>
+                <h3 class="mt-6 text-2xl font-bold text-pdp-dark">Bizga boshqa yechim kerak!</h3>
+            </div>
+
+            <!-- Slide 5: While loop tanishuv -->
+            <div class="slide bg-pdp-cyan text-white">
+                <h1 class="text-6xl font-extrabold mb-4">while loop</h1>
+                <p class="text-2xl opacity-90">Pythonda looplar 2 xil:</p>
+                <div class="flex gap-8 justify-center mt-8">
+                    <div class="bg-white/20 p-6 rounded-xl backdrop-blur-sm">
+                        <span class="font-mono font-bold text-3xl">1. for</span>
+                    </div>
+                    <div class="bg-white text-pdp-cyan p-6 rounded-xl shadow-lg transform scale-110">
+                        <span class="font-mono font-bold text-3xl">2. while</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Cheksiz Kalkulyator -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Cheksiz Kalkulyator</h2>
+                <p class="mb-4">Dastlab <code>while</code> kalit so'zini chaqiramiz.</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    <div class="highlight-box px-2"><span class="token-keyword">while</span> <span class="token-keyword">True</span>:</div>
+                    <div class="pl-8">a <span class="token-operator">=</span> <span class="token-function">int</span>(<span class="token-function">input</span>(<span class="token-string">"1-son: "</span>))</div>
+                    <div class="pl-8">b <span class="token-operator">=</span> <span class="token-function">int</span>(<span class="token-function">input</span>(<span class="token-string">"2-son: "</span>))</div>
+                    <div class="pl-8"><span class="token-function">print</span>(f<span class="token-string">"{a} * {b} = {a * b}"</span>)</div>
+                </div>
+                <div class="console-output h-32 overflow-y-auto">
+                    1-son: 4<br>
+                    2-son: 6<br>
+                    4 * 6 = 24<br>
+                    1-son: 3<br>
+                    2-son: 8<br>
+                    3 * 8 = 24<br>
+                    1-son: ...
+                </div>
+            </div>
+
+            <!-- Slide 7: Qanday ishlaydi? -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Mantiqiy tushuntirish</h2>
+                <div class="flex flex-col gap-4 max-w-2xl w-full">
+                    <div class="p-4 border-l-4 border-blue-500 bg-blue-50 text-left">
+                        <h4 class="font-bold text-blue-700">1. while</h4>
+                        <p>Sikl boshlanishini bildiradi.</p>
+                    </div>
+                    <div class="p-4 border-l-4 border-green-500 bg-green-50 text-left">
+                        <h4 class="font-bold text-green-700">2. True</h4>
+                        <p>Bu shart. Agar shart <b>True</b> (rost) bo'lsa, sikl ishlayveradi.</p>
+                    </div>
+                    <div class="p-4 border-l-4 border-purple-500 bg-purple-50 text-left">
+                        <h4 class="font-bold text-purple-700">3. Takrorlanish</h4>
+                        <p>True hech qachon False bo'lmagani uchun, dastur <b>CHEKSIZ</b> ishlaydi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Mustaqil ish 1 -->
+            <div class="slide bg-yellow-50">
+                <div class="bg-white p-8 rounded-3xl shadow-lg border-2 border-yellow-400 max-w-4xl w-full">
+                    <div class="flex items-center justify-center w-16 h-16 bg-yellow-100 rounded-full mb-4 mx-auto text-yellow-600 text-2xl">
+                        <i class="fas fa-pencil-alt"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-pdp-dark mb-6">Mustaqil ish</h2>
+                    <p class="text-xl text-gray-700 mb-4">Yuqoridagi cheksiz kalkulyator kodini yozing va konsolda ishlatib ko'ring.</p>
+                    <div class="code-block text-sm">
+                        <div><span class="token-keyword">while</span> <span class="token-keyword">True</span>:</div>
+                        <div class="pl-8">...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: True vs False -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">True va False</h2>
+                <p class="text-lg text-gray-600 mb-8"><code>while</code> loop faqat True yoki False qiymatini qabul qiladi.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
+                    <div class="code-block">
+                        <div class="text-green-400 font-bold mb-2">// Ishlaydi</div>
+                        <div><span class="token-keyword">while</span> <span class="token-keyword">True</span>:</div>
+                        <div class="pl-8"><span class="token-function">print</span>(<span class="token-string">"Kod ishladi"</span>)</div>
+                    </div>
+
+                    <div class="code-block opacity-60">
+                         <div class="text-red-400 font-bold mb-2">// Ishlamaydi</div>
+                        <div><span class="token-keyword">while</span> <span class="token-keyword">False</span>:</div>
+                        <div class="pl-8"><span class="token-function">print</span>(<span class="token-string">"Kod ishlamaydi"</span>)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Mustaqil ish 2 -->
+            <div class="slide bg-yellow-50">
+                <div class="bg-white p-6 rounded-3xl shadow-lg border-2 border-yellow-400 max-w-4xl w-full">
+                    <h2 class="text-2xl font-bold text-pdp-dark mb-4">Savol</h2>
+                    <p class="text-lg text-gray-700 mb-4">Kodni yozing va tahlil qiling. Nega to'xtamayapti?</p>
+                    <div class="code-block text-lg">
+                        <div><span class="token-keyword">while</span> <span class="token-keyword">True</span>:</div>
+                        <div class="pl-8"><span class="token-function">print</span>(<span class="token-string">"Kod ishladi"</span>)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: While bilan sanash -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">While loopni "for" kabi ishlatish</h2>
+                <p class="text-gray-600 mb-4">1 dan 5 gacha sanash dasturi</p>
+
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    <div>number <span class="token-operator">=</span> <span class="token-number">1</span></div>
+                    <br>
+                    <div><span class="token-keyword">while</span> number <span class="token-operator"><=</span> <span class="token-number">5</span>:</div>
+                    <div class="pl-8"><span class="token-function">print</span>(number)</div>
+                    <div class="pl-8 highlight-box px-1">number <span class="token-operator">+=</span> <span class="token-number">1</span></div>
+                </div>
+                <div class="console-output flex gap-4">
+                    1 2 3 4 5
+                </div>
+                <p class="mt-4 text-sm text-gray-500">Oxirgi qator (number += 1) juda muhim!</p>
+            </div>
+
+            <!-- Slide 12: Tahlil -->
+            <div class="slide bg-gray-50">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Qadamma-qadam tahlil</h2>
+                <ul class="text-left space-y-4 max-w-2xl text-lg">
+                    <li class="flex items-center gap-3">
+                        <span class="bg-pdp-cyan text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">1</span>
+                        <span><b>number = 1</b> (Boshlang'ich qiymat)</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="bg-pdp-cyan text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">2</span>
+                        <span><b>while number <= 5</b> (5 dan kichik ekan, kirishga ruxsat)</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="bg-pdp-cyan text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">3</span>
+                        <span><b>print(number)</b> (Ekranga chiqadi)</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="bg-pdp-cyan text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">4</span>
+                        <span><b>number += 1</b> (1 qo'shildi, endi number = 2)</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Slide 13: While vs For -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-pdp-dark mb-6">Qaysi biri afzal?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl">
+                    <div class="bg-gray-100 p-4 rounded-xl">
+                        <h3 class="font-bold text-pdp-cyan mb-2">While Loop</h3>
+                        <div class="code-block text-xs">
+                            <div>number <span class="token-operator">=</span> <span class="token-number">1</span></div>
+                            <div><span class="token-keyword">while</span> number <span class="token-operator"><=</span> <span class="token-number">5</span>:</div>
+                            <div class="pl-4"><span class="token-function">print</span>(number)</div>
+                            <div class="pl-4">number <span class="token-operator">+=</span> <span class="token-number">1</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-xl">
+                        <h3 class="font-bold text-purple-500 mb-2">For Loop</h3>
+                        <div class="code-block text-xs">
+                            <div><span class="token-keyword">for</span> number <span class="token-keyword">in</span> <span class="token-function">range</span>(<span class="token-number">1</span>, <span class="token-number">6</span>):</div>
+                            <div class="pl-4"><span class="token-function">print</span>(number)</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-6 font-bold">Ikkalasining ham o'z vazifasi bor!</p>
+            </div>
+
+            <!-- Slide 14: Mustaqil ish 3 -->
+            <div class="slide bg-yellow-50">
+                <div class="bg-white p-8 rounded-3xl shadow-lg border-2 border-yellow-400 max-w-4xl w-full">
+                    <div class="flex items-center justify-center w-16 h-16 bg-yellow-100 rounded-full mb-4 mx-auto text-yellow-600 text-2xl">
+                        <i class="fas fa-pencil-alt"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-pdp-dark mb-6">Mustaqil ish</h2>
+                    <p class="text-xl text-gray-700 mb-4">Siz ham <b>while loop</b> yordamida <b>1 dan 10 gacha</b> bo'lgan sonlarni konsolda chiqaring.</p>
+                </div>
+            </div>
+
+            <!-- Slide 15: Break -->
+            <div class="slide bg-red-500 text-white">
+                <h1 class="text-6xl font-extrabold mb-4">break</h1>
+                <p class="text-2xl opacity-90">Cheksiz siklni to'xtatish kaliti</p>
+                <i class="fas fa-stop-circle text-8xl mt-8 animate-bounce"></i>
+            </div>
+
+            <!-- Slide 16: Break Amaliyot -->
+            <div class="slide bg-white">
+                <h2 class="text-2xl font-bold text-pdp-dark mb-4">Juft/Toq son (Chiqish imkoniyati bilan)</h2>
+                <div class="code-block text-xs">
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                    <div><span class="token-keyword">while</span> <span class="token-keyword">True</span>:</div>
+                    <div class="pl-8">a <span class="token-operator">=</span> <span class="token-function">input</span>(<span class="token-string">"Son kiriting (yoki 'chiqish'): "</span>)</div>
+                    <br>
+                    <div class="pl-8"><span class="token-keyword">if</span> a == <span class="token-string">"chiqish"</span>:</div>
+                    <div class="pl-16 highlight-box px-1 bg-red-900/50"><span class="token-keyword">break</span></div>
+                    <br>
+                    <div class="pl-8"><span class="token-keyword">elif</span> <span class="token-function">int</span>(a) % <span class="token-number">2</span> == <span class="token-number">0</span>:</div>
+                    <div class="pl-16"><span class="token-function">print</span>(f<span class="token-string">"{a} juft son"</span>)</div>
+                    <div class="pl-8"><span class="token-keyword">else</span>:</div>
+                    <div class="pl-16"><span class="token-function">print</span>(f<span class="token-string">"{a} toq son"</span>)</div>
+                </div>
+            </div>
+
+            <!-- Slide 17: Mustaqil ish 4 -->
+            <div class="slide bg-yellow-50">
+                <div class="bg-white p-8 rounded-3xl shadow-lg border-2 border-yellow-400 max-w-4xl w-full">
+                    <h2 class="text-3xl font-bold text-pdp-dark mb-6">Mustaqil ish</h2>
+                    <p class="text-xl text-gray-700 mb-4">Kiritilgan sonni <b>Musbat</b> yoki <b>Manfiy</b> ekanligini aniqlab beruvchi, to'xtovsiz ishlaydigan dastur tuzing.</p>
+                    <p class="text-sm text-gray-500">Eslatma: 'chiqish' so'zi kiritilsa dastur to'xtasin.</p>
+                </div>
+            </div>
+
+            <!-- Slide 18: Cheksiz Loop Xavfi -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-red-600 mb-6"><i class="fas fa-exclamation-triangle"></i> Diqqat! Cheksiz Loop</h2>
+                <p class="text-gray-700 mb-4">Nega bu dastur to'xtamayapti?</p>
+                <div class="code-block danger-box">
+                    <div>number <span class="token-operator">=</span> <span class="token-number">1</span></div>
+                    <div><span class="token-keyword">while</span> number <span class="token-operator">></span> <span class="token-number">0</span>:</div>
+                    <div class="pl-8"><span class="token-function">print</span>(number)</div>
+                    <div class="pl-8">number <span class="token-operator">+=</span> <span class="token-number">1</span></div>
+                </div>
+                <div class="console-output h-24 overflow-hidden text-xs">
+                    31191<br>31192<br>31193<br>... (davom etyapti)
+                </div>
+                <p class="mt-4 text-sm font-bold">Sabab: Number har doim 0 dan katta, shart har doim True.</p>
+            </div>
+
+            <!-- Slide 19: Nega bu xavfli (New Visual Explanation) -->
+            <div class="slide bg-gray-50">
+                <h2 class="text-3xl font-bold text-red-600 mb-4">Nega bu xavfli?</h2>
+                <div class="flex flex-col items-center justify-center gap-6 w-full max-w-2xl">
+                    <div class="bg-gray-800 rounded-xl p-6 w-full text-white shadow-2xl relative overflow-hidden">
+                        <div class="flex items-center gap-2 mb-4">
+                            <i class="fas fa-microchip text-yellow-400"></i>
+                            <span class="font-mono">RAM (Xotira)</span>
+                        </div>
+                        <div class="w-full bg-gray-700 h-6 rounded-full overflow-hidden mb-2">
+                            <div class="h-full animate-load"></div>
+                        </div>
+                        <p class="text-xs text-red-300 font-mono">Status: CRITICAL ERROR!</p>
+
+                        <!-- Overlay Crash -->
+                        <div class="absolute inset-0 bg-black/50 flex items-center justify-center animate-crash opacity-0 hover:opacity-100 transition-opacity duration-1000" style="animation-delay: 2.5s; opacity: 1; animation-fill-mode: forwards;">
+                             <i class="fas fa-skull-crossbones text-6xl text-red-500"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-red-500 shadow-md">
+                        <p class="text-gray-700 text-lg">
+                            <b>Cheksiz sikl</b> (Infinite Loop) kompyuter xotirasini to'ldirib yuboradi.
+                            Natijada dastur "qotib qoladi" (freeze) yoki kompyuter o'chib qolishi mumkin.
+                            <br><br>
+                            <span class="text-green-600 font-bold"><i class="fas fa-shield-alt"></i> Shuning uchun har doim to'xtash shartini tekshiring!</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 20: Xatolarni topish -->
+            <div class="slide bg-indigo-50">
+                <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-indigo-500 max-w-5xl w-full">
+                    <h2 class="text-3xl font-bold text-pdp-dark mb-6">Mantiqiy Xatolarni Toping</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Task 5 -->
+                        <div class="border p-4 rounded-lg">
+                            <h4 class="font-bold text-indigo-600 mb-2">1-Xato</h4>
+                            <div class="code-block text-xs">
+                                <div>number <span class="token-operator">=</span> <span class="token-number">5</span></div>
+                                <div><span class="token-keyword">while</span> number <span class="token-operator"><</span> <span class="token-number">10</span>:</div>
+                                <div class="pl-4"><span class="token-function">print</span>(number)</div>
+                                <div class="pl-4 text-red-400">number -= 1</div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">Nega cheksiz? (Kamayib ketyapti)</p>
+                        </div>
+
+                        <!-- Task 6 -->
+                        <div class="border p-4 rounded-lg">
+                            <h4 class="font-bold text-indigo-600 mb-2">2-Xato</h4>
+                            <div class="code-block text-xs">
+                                <div>number <span class="token-operator">=</span> <span class="token-number">2</span></div>
+                                <div><span class="token-keyword">while</span> number <span class="token-operator">></span> <span class="token-number">0</span>:</div>
+                                <div class="pl-4"><span class="token-function">print</span>(<span class="token-string">"Hello PDP"</span>)</div>
+                                <div class="pl-4 text-gray-500"># O'zgarish yo'q</div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">Nega cheksiz? (Number o'zgarmayapti)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 21: Uyga Vazifa (Homework) -->
+            <div class="slide bg-blue-50">
+                <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-blue-500 max-w-5xl w-full h-[650px] overflow-y-auto">
+                    <h2 class="text-4xl font-extrabold text-pdp-dark mb-6 flex items-center gap-3 sticky top-0 bg-white py-2 border-b">
+                        <i class="fas fa-home text-blue-500"></i> Uyga Vazifa
+                    </h2>
+
+                    <!-- Task 1 -->
+                    <div class="mb-6 pb-4 border-b">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded mb-2 inline-block">1-Topshiriq: Kinolar</span>
+                        <p class="text-gray-700 text-sm mb-2">Foydalanuvchidan yaxshi ko'rgan filmlarini kiritishni so'rang. Foydalanuvchi <b>"stop"</b> so'zini yozishi bilan dasturni to'xtating.</p>
+                        <div class="code-block text-xs p-2">
+                            while True:<br>
+                            &nbsp;&nbsp;kino = input("Kino nomi: ")<br>
+                            &nbsp;&nbsp;if kino == "stop":<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;break
+                        </div>
+                    </div>
+
+                    <!-- Task 2 -->
+                    <div class="mb-6 pb-4 border-b">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded mb-2 inline-block">2-Topshiriq: Son Kubi</span>
+                        <p class="text-gray-700 text-sm mb-2">Foydalanuvchi son kiritadi, dastur uning kubini (darajasini) hisoblaydi. Dasturda <code>while loop</code> ishtirok etishi shart!</p>
+                        <div class="bg-gray-100 p-2 rounded text-xs font-mono text-gray-600">
+                            Kiruvchi: 3 -> Natija: 27 (3*3*3)<br>
+                            Kiruvchi: 2 -> Natija: 8
+                        </div>
+                    </div>
+
+                    <!-- Task 3 -->
+                    <div class="mb-6 pb-4 border-b">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded mb-2 inline-block">3-Topshiriq: 10 dan katta/kichik</span>
+                        <p class="text-gray-700 text-sm mb-2">Foydalanuvchi son kiritadi:</p>
+                        <ul class="list-disc list-inside text-sm text-gray-600 ml-4">
+                            <li>Agar son <b>10 dan katta</b> bo'lsa: 1 dan 10 gacha sonlarni chop eting (while bilan).</li>
+                            <li>Agar son <b>10 dan kichik</b> bo'lsa: "Son 10 dan kichik" deb yozing.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Task 4 -->
+                    <div class="mb-4">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded mb-2 inline-block">4-Topshiriq: So'rovnoma</span>
+                        <p class="text-gray-700 text-sm mb-2">Foydalanuvchidan ma'lumot kiritishni xohlaysizmi deb so'rang:</p>
+                        <ul class="list-disc list-inside text-sm text-gray-600 ml-4">
+                            <li>Agar <b>"ha"</b> desa: Ismi va yoshini so'rab, chiroyli qilib konsolga chiqaring (f-string).</li>
+                            <li>Agar <b>"yo'q"</b> desa: Dastur to'xtasin (break).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 22: Extra Homework -->
+            <div class="slide bg-pink-50">
+                <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-pink-500 max-w-5xl w-full">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 text-xl">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h2 class="text-3xl font-extrabold text-pdp-dark">Extra Homework</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Extra 1 -->
+                        <div class="border border-pink-200 rounded-xl p-4 hover:shadow-md transition">
+                            <h4 class="font-bold text-pink-600 mb-2 flex items-center gap-2"><i class="fas fa-gamepad"></i> 1. "O'ylangan son" o'yini</h4>
+                            <p class="text-sm text-gray-700">Kompyuter 1 dan 100 gacha son o'ylaydi (siz o'zgaruvchiga yozib qo'ying). Foydalanuvchi topmaguncha dastur to'xtamasin.</p>
+                            <p class="text-xs text-gray-500 mt-2">Yordam: "Kattaroq son kiriting" yoki "Kichikroq son kiriting" deb ishora bering.</p>
+                        </div>
+
+                         <!-- Extra 2 -->
+                         <div class="border border-pink-200 rounded-xl p-4 hover:shadow-md transition">
+                            <h4 class="font-bold text-pink-600 mb-2 flex items-center gap-2"><i class="fas fa-key"></i> 2. PIN Kod (3 urinish)</h4>
+                            <p class="text-sm text-gray-700">Foydalanuvchida <b>3 ta imkoniyat</b> bor. To'g'ri PIN kod kiritilsa "Kirish ruxsat etildi", noto'g'ri bo'lsa imkoniyatlar kamayib borsin.</p>
+                            <div class="code-block text-xs mt-2 p-2">
+                                attempts = 3<br>
+                                while attempts > 0:<br>
+                                &nbsp;&nbsp;...
+                            </div>
+                        </div>
+
+                        <!-- Extra 3 -->
+                        <div class="border border-pink-200 rounded-xl p-4 hover:shadow-md transition md:col-span-2">
+                            <h4 class="font-bold text-pink-600 mb-2 flex items-center gap-2"><i class="fas fa-calculator"></i> 3. Raqamlar yig'indisi</h4>
+                            <p class="text-sm text-gray-700">Foydalanuvchi kiritgan har qanday sonning raqamlari yig'indisini hisoblang. (Masalan: 123 -> 1+2+3=6).</p>
+                            <p class="text-xs text-gray-500 mt-1">Maslahat: <code>% 10</code> va <code>// 10</code> amallaridan foydalaning.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 23: Conclusion -->
+            <div class="slide bg-white">
+                <div class="flex flex-col items-center">
+                    <div class="w-32 h-32 bg-pdp-cyan rounded-full flex items-center justify-center mb-6 shadow-lg shadow-cyan-200">
+                        <i class="fas fa-check text-5xl text-white"></i>
+                    </div>
+                    <h2 class="text-5xl font-extrabold text-pdp-dark mb-4">Mavzu tugadi!</h2>
+                    <p class="text-xl text-gray-500 mb-8">While loopni tushundingizmi?</p>
+                    <button onclick="goToStart()" class="bg-pdp-dark text-white px-8 py-3 rounded-full font-bold hover:bg-gray-800 transition shadow-lg">
+                        Boshiga qaytish
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let currentSlide = 0;
+        const slidesWrapper = document.getElementById('slidesWrapper');
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const counterElement = document.getElementById('slide-counter');
+
+        function updateSlide() {
+            slidesWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            counterElement.innerText = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToStart() {
+            currentSlide = 0;
+            updateSlide();
+        }
+
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement;
+            let textToCopy = "";
+            Array.from(codeBlock.children).forEach(child => {
+                if (child.tagName !== 'BUTTON' && !child.classList.contains('highlight-label')) {
+                    textToCopy += child.innerText + "\n";
+                }
+            });
+            textToCopy = textToCopy.trim();
+
+            // Zamonaviy nusxalash usuli
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showCopiedFeedback(btn);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    fallbackCopyTextToClipboard(textToCopy, btn);
+                });
+            } else {
+                fallbackCopyTextToClipboard(textToCopy, btn);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text, btn) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showCopiedFeedback(btn);
+            } catch (err) {
+                console.error('Fallback: Oops, unable to copy', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showCopiedFeedback(btn) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            btn.style.color = '#4ade80';
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+                btn.style.color = '#a0aec0';
+            }, 2000);
+        }
+
+        // Klaviatura
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            else if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Swipe (Telefonda surish)
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) nextSlide();
+            if (touchEndX > touchStartX + 50) prevSlide();
+        }
+
+        counterElement.innerText = `1 / ${totalSlides}`;
+    </script>
+</body>
+</html>
